@@ -1,0 +1,9 @@
+services:
+  test-crm:
+    build: .
+    image: screeb-test-crm:latest
+    container_name: screeb-test-crm
+    ports:
+      # Только локальный доступ с этой машины: 127.0.0.1:8765 -> контейнер:8765
+      - "127.0.0.1:8765:8765"
+    restart: unless-stopped

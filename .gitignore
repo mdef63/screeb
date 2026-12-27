@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+data/
+logs/
+links.txt
+test_crm/links.txt
+test_crm/data/
+test_crm/logs/
+*.tmp
+@AutomationLog.txt

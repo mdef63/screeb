@@ -1,0 +1,52 @@
+# Конфигурация «Приёмника ссылок».
+# Относительные пути считаются от папки, в которой лежит этот файл.
+
+triggers:
+  # T1 — автозахват: читаем адресную строку активного окна браузера через UI Automation
+  auto_uia: true
+  auto_poll_ms: 1200              # страховочный опрос активного окна, мс
+  auto_debounce_ms: 250           # склейка частых событий смены заголовка, мс
+  auto_fallback: "notify"         # если UIA не прочитал адресную строку:
+                                  #   notify  — тост «Нажмите F9 или скопируйте ссылку»
+                                  #   emulate — тихо: Ctrl+L, Ctrl+C, Esc + возврат буфера
+                                  #   off     — только запись в лог
+
+  # T2 — глобальная горячая клавиша ("" — выключить). Примеры: "F9", "Ctrl+Alt+L"
+  hotkey: "F9"
+
+  # T3 — пассивный буфер обмена: ловим скопированные ссылки на обращения
+  clipboard_watch: true
+  clipboard_poll_ms: 300
+
+  # Браузер: только Яндекс Браузер (browser.exe). Другой можно добавить вручную.
+  allowed_browsers:
+    - browser.exe
+
+link:
+  # Что программа видит в адресной строке браузера или в буфере обмена:
+  #   https://supchat.taxi.yandex-team.ru/main/online/<id>   (открытый чат)
+  #   https://supchat.taxi.yandex-team.ru/chat/<id>          (постоянная ссылка)
+  # ID — 24 шестнадцатеричных символа, извлекается группой (?P<id>...).
+  url_regex: '^https?://supchat\.taxi\.yandex-team\.ru/(?:chat|main/online)/(?P<id>[0-9a-fA-F]{24})(?:[/?#].*)?$'
+  # Во что превращается ссылка перед записью в links.txt.
+  # Доступны подстановки {id} и {url} (исходная ссылка).
+  save_url_template: "https://supchat.taxi.yandex-team.ru/chat/{id}"
+  example: "https://supchat.taxi.yandex-team.ru/main/online/6b2d9acbba95aec6caf4e022"
+
+output:
+  file: "links.txt"
+  # Пример строки: №14 26.12 06:39:25  https://supchat.taxi.yandex-team.ru/chat/<id>
+  # {number} — порядковый номер записи (№1, №2, …), {timestamp} — дата/время
+  # (день.месяц без года — год определяется по текущей дате), {url}, {id}.
+  line_format: "№{number} {timestamp}  {url}"
+  timestamp_format: "%d.%m %H:%M:%S"
+  # Сколько дней хранить записи: 1 — только сегодняшние, 2 — сегодня и вчера и т.д.
+  keep_days: 1
+
+notifications:
+  toast: true
+  sound: false
+
+logging:
+  file: "logs/monitor.log"
+  level: "INFO"

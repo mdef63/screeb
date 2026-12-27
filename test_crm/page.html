@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовая CRM</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --amber: #d97706;
+      --amber-dark: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header .brand { font-weight: 600; font-size: 18px; }
+    header .hint { color: #bbf7d0; font-size: 13px; }
+    header .hint.offline { color: #fca5a5; }
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      padding: 22px;
+    }
+    .card.flash { animation: flash 0.9s ease-out; }
+    @keyframes flash {
+      0% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
+      100% { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+    }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .badge.muted { background: #e2e8f0; color: #475569; }
+    .badge.done { background: #dcfce7; color: var(--green-dark); }
+    .progress-text { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .progress-track {
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      color: #334155;
+    }
+    .chip.ok { color: var(--green-dark); border-color: #bbf7d0; background: #f0fdf4; }
+    .chip.skip { color: var(--amber-dark); border-color: #fde68a; background: #fffbeb; }
+    h1 { font-size: 28px; margin: 4px 0 6px; }
+    h2 { font-size: 17px; margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 0 0 14px; }
+    .subtitle code { word-break: break-all; }
+    .row { margin: 12px 0; }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    code {
+      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .row > code, .copy-line {
+      display: block;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .copy-line { display: flex; align-items: center; gap: 8px; }
+    .copy-line code { flex: 1; background: transparent; border: 0; padding: 0; }
+    button {
+      font: inherit;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    button:hover { background: #f8fafc; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .btn {
+      font-size: 17px;
+      font-weight: 700;
+      padding: 13px 28px;
+      border-radius: 10px;
+      border: 0;
+      color: #fff;
+    }
+    .btn.complete { background: var(--green); min-width: 180px; }
+    .btn.complete:hover:not(:disabled) { background: var(--green-dark); }
+    .btn.skip { background: var(--amber); min-width: 180px; }
+    .btn.skip:hover:not(:disabled) { background: var(--amber-dark); }
+    .btn.reset { background: var(--accent); }
+    .btn.reset:hover:not(:disabled) { background: var(--accent-dark); }
+    .action-hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .notice a { color: var(--accent-dark); }
+    .finished-box {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      text-align: center;
+    }
+    .finished-box h2 { font-size: 22px; margin-bottom: 8px; }
+    .finished-box p { color: #166534; font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+    .history { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow: auto; }
+    .history li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .history li:last-child { border-bottom: 0; }
+    .history li.empty { color: var(--muted); border-bottom: 0; }
+    .h-num { font-weight: 700; min-width: 42px; }
+    .h-id { flex: 1; color: #334155; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
+    .h-status {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .h-status.ok { color: var(--green-dark); background: #dcfce7; }
+    .h-status.skip { color: var(--amber-dark); background: var(--amber-soft); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">Тестовая CRM · стенд «Приёмника ссылок»</div>
+  <div class="hint" id="conn-status">подключено</div>
+</header>
+
+<main>
+  <section class="card" id="chat-card">
+    <div class="topline">
+      <span class="badge" id="mode-badge">В работе</span>
+      <span class="progress-text" id="progress-text">Обработано 0 из 1000</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="stats">
+      <span class="chip ok" id="stat-completed">Выполнено: 0</span>
+      <span class="chip skip" id="stat-skipped">Пропущено: 0</span>
+      <span class="chip" id="stat-remaining">Осталось: 1000</span>
+    </div>
+
+    <h1 id="chat-title">Загрузка…</h1>
+    <div class="subtitle" id="chat-subtitle"></div>
+
+    <div class="notice" id="old-ticket-notice" hidden></div>
+
+    <div id="ticket-info">
+      <div class="row">
+        <div class="label">ID обращения</div>
+        <code id="id-hidden">На странице не показывается — ID есть только в адресной строке браузера</code>
+      </div>
+      <div class="row">
+        <div class="label">Постоянная ссылка (кнопка копирует её в буфер — сработает T3)</div>
+        <div class="copy-line">
+          <code id="chat-url">ID скрыт — ссылка копируется кнопкой</code>
+          <button type="button" id="copy-chat-btn">Скопировать</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="finished-box" id="finished-box" hidden>
+      <h2>Все обращения обработаны</h2>
+      <p id="finished-text"></p>
+      <button type="button" class="btn reset" id="reset-btn">Начать заново</button>
+    </div>
+
+    <div class="actions" id="actions">
+      <button type="button" class="btn complete" id="complete-btn">Выполнить</button>
+      <button type="button" class="btn skip" id="skip-btn">Пропустить</button>
+    </div>
+    <div class="action-hint" id="action-hint">
+      После нажатия текущее обращение закроется, а в браузере откроется следующее —
+      его адрес попадёт в links.txt.
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>Последние действия</h2>
+    <p class="subtitle" id="history-subtitle">
+      Обработанные обращения, новые сверху (показаны последние 30).
+    </p>
+    <ol class="history" id="history"></ol>
+  </aside>
+</main>
+
+<script>
+window.__INITIAL__ = /*__INITIAL__*/null;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var initial = window.__INITIAL__;
+  if (!initial) { return; }
+
+  function $(id) { return document.getElementById(id); }
+
+  var state = {
+    session: initial.session,
+    current: initial.current,
+    total: initial.total,
+    completed: initial.completed,
+    skipped: initial.skipped,
+    remaining: initial.remaining,
+    finished: !!initial.finished,
+    returnAfter: initial.return_after || 0,
+    revision: initial.revision,
+    history: initial.history || []
+  };
+  var lastCurrentId = state.current ? state.current.id : null;
+  var shownId = initial.page ? initial.page.id : null;
+  var shownKind = initial.page ? initial.page.kind : "online";
+  var initialPageNumber = initial.page ? initial.page.number : null;
+  var serverOk = true;
+  var busy = false;
+
+  var STATUS_LABELS = { completed: "Выполнено", skipped: "Пропущено" };
+
+  var DECOY_WORDS = [
+    "облако", "мандарин", "кофе", "жираф", "фонарь", "кактус", "пирог",
+    "ветер", "ромашка", "кот", "радуга", "лимон", "банан", "ёжик", "мост",
+    "чайник", "сова", "персик", "фейерверк", "колесо"
+  ];
+  function makeDecoy() {
+    function pick() {
+      return DECOY_WORDS[Math.floor(Math.random() * DECOY_WORDS.length)];
+    }
+    return pick() + "-" + pick() + "-" + (100 + Math.floor(Math.random() * 900));
+  }
+  var decoyText = makeDecoy();
+
+  function ticketNumber(id) {
+    if (state.current && state.current.id === id) { return state.current.number; }
+    for (var i = 0; i < state.history.length; i++) {
+      if (state.history[i].id === id) { return state.history[i].number; }
+    }
+    if (initial.page && initial.page.id === id) { return initialPageNumber; }
+    return null;
+  }
+
+  function flashCard() {
+    var card = $("chat-card");
+    card.classList.remove("flash");
+    void card.offsetWidth;
+    card.classList.add("flash");
+  }
+
+  // ------------------------------------------------------------ отрисовка
+  function renderConnection() {
+    var status = $("conn-status");
+    status.textContent = serverOk ? "подключено" : "сервер остановлен";
+    status.className = serverOk ? "hint" : "hint offline";
+  }
+
+  function renderMain() {
+    var finishedView = shownKind === "finished";
+    var hasTicket = !!shownId && !finishedView;
+
+    $("finished-box").hidden = !finishedView;
+    $("ticket-info").hidden = !hasTicket;
+    $("old-ticket-notice").hidden = true;
+
+    if (finishedView) {
+      $("mode-badge").textContent = "Готово";
+      $("mode-badge").className = "badge done";
+      $("chat-title").textContent = "Все обращения обработаны";
+      $("chat-subtitle").textContent =
+        "Выполнено: " + state.completed + " · Пропущено: " + state.skipped +
+        " · Всего: " + state.total;
+      $("finished-text").textContent =
+        "Очередь из " + state.total + " обращений закончилась. Кнопка ниже создаст " +
+        "новую серию из " + state.total + " обращений с новыми ID.";
+      document.title = "Все обращения обработаны — Тестовая CRM";
+      return;
+    }
+
+    if (!hasTicket) {
+      $("mode-badge").textContent = "Ожидание";
+      $("mode-badge").className = "badge muted";
+      $("chat-title").textContent = "Нет выбранного обращения";
+      $("chat-subtitle").textContent = "";
+      document.title = "Тестовая CRM";
+      return;
+    }
+
+    var number = ticketNumber(shownId);
+    var label = number ? "Обращение #" + number : "Обращение";
+    var isChatLink = shownKind === "chat";
+    var isCurrent = !!state.current && state.current.id === shownId;
+
+    $("mode-badge").textContent = isCurrent
+      ? (isChatLink ? "Постоянная ссылка /chat" : "В работе")
+      : "Просмотр обращения";
+    $("mode-badge").className = isCurrent ? "badge" : "badge muted";
+    $("chat-title").textContent = label;
+    // На странице намеренно нет ID: вместо него случайный текст. Настоящий ID
+    // остаётся только в адресной строке браузера — оттуда его и читает T1.
+    $("chat-subtitle").textContent =
+      "Случайный текст на странице (не ID): «" + decoyText + "»";
+
+    if (!isCurrent) {
+      var box = $("old-ticket-notice");
+      box.textContent = "";
+      var note = document.createElement("span");
+      var link = document.createElement("a");
+      link.href = "/";
+      if (state.current) {
+        note.textContent =
+          "Это не текущее обращение. Сейчас в работе #" + state.current.number + ". ";
+        link.textContent = "Перейти к текущему";
+      } else {
+        note.textContent = "Очередь обработана. Это просмотр старого обращения. ";
+        link.textContent = "К итогам";
+      }
+      box.appendChild(note);
+      box.appendChild(link);
+      box.hidden = false;
+    }
+    document.title = label + " — Тестовая CRM";
+  }
+
+  function renderProgress() {
+    var total = state.total || 0;
+    var processed = (state.completed || 0) + (state.skipped || 0);
+    $("progress-text").textContent = "Обработано " + processed + " из " + total;
+    var pct = total > 0 ? Math.min(100, Math.round((processed / total) * 1000) / 10) : 100;
+    $("progress-fill").style.width = pct + "%";
+    $("stat-completed").textContent = "Выполнено: " + state.completed;
+    $("stat-skipped").textContent = "Пропущено: " + state.skipped;
+    $("stat-remaining").textContent = "Осталось: " + state.remaining;
+  }
+
+  function renderHint() {
+    var text =
+      "После нажатия текущее обращение закроется, а в браузере откроется " +
+      "следующее — его адрес попадёт в links.txt.";
+    if (state.returnAfter > 0) {
+      text += " Пропущенное обращение вернётся через " + state.returnAfter + " др.";
+    }
+    $("action-hint").textContent = text;
+  }
+
+  function renderButtons() {
+    var finishedView = shownKind === "finished";
+    var isCurrent = !!state.current && !!shownId &&
+      shownId === state.current.id && !finishedView;
+    var disabled = busy || !isCurrent || state.finished;
+    $("complete-btn").disabled = disabled;
+    $("skip-btn").disabled = disabled;
+    if (finishedView) {
+      $("actions").hidden = true;
+      $("action-hint").hidden = true;
+    } else {
+      $("actions").hidden = false;
+      $("action-hint").hidden = !isCurrent;
+    }
+  }
+
+  function renderHistory() {
+    var list = $("history");
+    list.textContent = "";
+    if (!state.history.length) {
+      var empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "Пока ничего не обработано.";
+      list.appendChild(empty);
+      return;
+    }
+    state.history.forEach(function (item) {
+      var li = document.createElement("li");
+      var num = document.createElement("span");
+      num.className = "h-num";
+      num.textContent = "#" + item.number;
+      var status = document.createElement("span");
+      status.className = "h-status " + (item.status === "completed" ? "ok" : "skip");
+      status.textContent = STATUS_LABELS[item.status] || item.status;
+      // ID в истории тоже не показываем: на странице его нет вообще.
+      li.appendChild(num);
+      li.appendChild(status);
+      list.appendChild(li);
+    });
+  }
+
+  function render() {
+    renderConnection();
+    renderProgress();
+    renderMain();
+    renderHint();
+    renderButtons();
+    renderHistory();
+  }
+
+  // ------------------------------------------------------------ состояние
+  function isStale(next) {
+    return next.session === state.session &&
+      typeof next.revision === "number" &&
+      typeof state.revision === "number" &&
+      next.revision < state.revision;
+  }
+
+  function applyState(next) {
+    if (isStale(next)) {
+      return { stale: true, navigated: false, wasOk: serverOk };
+    }
+    var wasOk = serverOk;
+    serverOk = true;
+    var prevCurrentId = lastCurrentId;
+
+    state.session = next.session;
+    state.current = next.current;
+    state.total = next.total;
+    state.completed = next.completed;
+    state.skipped = next.skipped;
+    state.remaining = next.remaining;
+    state.finished = !!next.finished;
+    state.returnAfter = next.return_after || 0;
+    state.revision = next.revision;
+    state.history = next.history || [];
+
+    var newId = state.current ? state.current.id : null;
+    var navigated = false;
+    if (newId && newId !== prevCurrentId) {
+      // Следующее обращение «упало в руки» — открываем его как /main/online/<id>.
+      shownId = newId;
+      shownKind = "online";
+      decoyText = makeDecoy();
+      var target = "/main/online/" + newId;
+      if (location.pathname !== target) {
+        history.pushState({}, "", target);
+        navigated = true;
+      }
+      flashCard();
+    } else if (!newId && prevCurrentId) {
+      // Очередь закончилась.
+      shownId = null;
+      shownKind = "finished";
+      if (location.pathname !== "/finished") {
+        history.pushState({}, "", "/finished");
+        navigated = true;
+      }
+    }
+    lastCurrentId = newId;
+    return { stale: false, navigated: navigated, wasOk: wasOk };
+  }
+
+  function poll() {
+    fetch("/api/state", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) { throw new Error("HTTP " + res.status); }
+        return res.json();
+      })
+      .then(function (next) {
+        var prevRevision = state.revision;
+        var info = applyState(next);
+        if (info.stale) { return; }
+        if (info.navigated || state.revision !== prevRevision || !info.wasOk) {
+          render();
+        } else {
+          renderConnection();
+        }
+      })
+      .catch(function () {
+        serverOk = false;
+        renderConnection();
+      })
+      .then(function () {
+        setTimeout(poll, 1000);
+      });
+  }
+
+  function postAction(path) {
+    return fetch(path, { method: "POST" })
+      .then(function (res) {
+        if (!res.ok) { throw new Error("HTTP " + res.status); }
+        return res.json();
+      })
+      .then(function (next) {
+        var info = applyState(next);
+        if (!info.stale) { render(); }
+        return true;
+      })
+      .catch(function () {
+        serverOk = false;
+        renderConnection();
+        return false;
+      });
+  }
+
+  function doAction(path) {
+    if (busy) { return; }
+    busy = true;
+    render();
+    postAction(path).then(function () {
+      busy = false;
+      render();
+    });
+  }
+
+  // ------------------------------------------------------------ буфер обмена
+  function copyText(text, button) {
+    function done(ok) {
+      if (!button) { return; }
+      if (!button.dataset.label) { button.dataset.label = button.textContent; }
+      button.textContent = ok ? "скопировано ✓" : "не удалось";
+      clearTimeout(button._copyTimer);
+      button._copyTimer = setTimeout(function () {
+        button.textContent = button.dataset.label;
+      }, 1300);
+    }
+
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        function () { done(true); },
+        function () { done(fallback()); }
+      );
+    } else {
+      done(fallback());
+    }
+  }
+
+  // ------------------------------------------------------------ кнопки
+  $("complete-btn").addEventListener("click", function () {
+    doAction("/api/complete");
+  });
+
+  $("skip-btn").addEventListener("click", function () {
+    doAction("/api/skip");
+  });
+
+  $("reset-btn").addEventListener("click", function () {
+    if (busy) { return; }
+    if (typeof window.confirm === "function" &&
+        !window.confirm("Начать заново? Будут созданы " + state.total +
+          " новых обращений с новыми ID.")) {
+      return;
+    }
+    doAction("/api/reset");
+  });
+
+  $("copy-chat-btn").addEventListener("click", function () {
+    if (shownId && shownKind !== "finished") {
+      copyText(location.origin + "/chat/" + shownId, $("copy-chat-btn"));
+    }
+  });
+
+  // ------------------------------------------------------------ старт
+  render();
+  setTimeout(poll, 1000);
+})();
+</script>
+</body>
+</html>
